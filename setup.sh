@@ -6,9 +6,9 @@
 #   project-id  defaults to the repository name without a leading "mach-",
 #               with dashes turned into underscores
 #
-# it configures the github repository (main and dev branches with dev as
-# default, merge commits only, the label set, and
-# rulesets protecting main, dev and v* tags), then renames the project and its
+# it configures the github repository (main as the default and only long-lived
+# branch, squash merges only, the label set, and rulesets protecting main and
+# v* tags), then renames the project and its
 # entry file, strips the template notes from README.md, and commits and pushes
 # that with this script removed. if it fails before that commit, fix the cause
 # and run it again. needs git and gh, with admin rights on the repo.
@@ -23,28 +23,26 @@ id=${1:-$(sed -e 's/^mach-//' -e 's/-/_/g' <<< "$name")}
 echo "setting up $repo as project '$id'"
 
 head=$(gh api "repos/$repo" --jq .default_branch)
-sha=$(gh api "repos/$repo/git/ref/heads/$head" --jq .object.sha)
-for branch in main dev; do
-    if ! gh api "repos/$repo/git/ref/heads/$branch" > /dev/null 2>&1; then
-        gh api --method POST "repos/$repo/git/refs" -f ref="refs/heads/$branch" -f sha="$sha" > /dev/null
-        echo "created $branch"
-    fi
-done
+if ! gh api "repos/$repo/git/ref/heads/main" > /dev/null 2>&1; then
+    sha=$(gh api "repos/$repo/git/ref/heads/$head" --jq .object.sha)
+    gh api --method POST "repos/$repo/git/refs" -f ref="refs/heads/main" -f sha="$sha" > /dev/null
+    echo "created main"
+fi
 
 gh api --method PATCH "repos/$repo" --input - > /dev/null <<'EOF'
 {
-  "default_branch": "dev",
+  "default_branch": "main",
   "has_wiki": false,
-  "allow_merge_commit": true,
-  "allow_squash_merge": false,
+  "allow_merge_commit": false,
+  "allow_squash_merge": true,
   "allow_rebase_merge": false,
   "allow_update_branch": true,
   "delete_branch_on_merge": true,
-  "merge_commit_title": "PR_TITLE",
-  "merge_commit_message": "PR_BODY"
+  "squash_merge_commit_title": "PR_TITLE",
+  "squash_merge_commit_message": "PR_BODY"
 }
 EOF
-echo "dev is the default branch, merge commits only"
+echo "main is the default branch, squash merges only"
 
 while IFS='|' read -r label color description; do
     gh label create "$label" -R "$repo" --force --color "$color" --description "$description" > /dev/null
@@ -90,12 +88,12 @@ ruleset branches <<'EOF'
   "target": "branch",
   "enforcement": "active",
   "bypass_actors": [{ "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" }],
-  "conditions": { "ref_name": { "include": ["refs/heads/main", "refs/heads/dev"], "exclude": [] } },
+  "conditions": { "ref_name": { "include": ["refs/heads/main"], "exclude": [] } },
   "rules": [
     { "type": "deletion" },
     { "type": "non_fast_forward" },
     { "type": "pull_request", "parameters": {
-        "allowed_merge_methods": ["merge"],
+        "allowed_merge_methods": ["squash"],
         "required_approving_review_count": 0,
         "dismiss_stale_reviews_on_push": true,
         "require_code_owner_review": false,
@@ -137,4 +135,4 @@ git commit -q -m "chore: set up $name"
 git push -q
 echo "committed and pushed the setup"
 
-echo "done. work happens on branches off dev"
+echo "done. work happens on branches off main"
