@@ -1,9 +1,8 @@
 # mach-template
 
 <!-- template -->
-A bone stock [Mach](https://github.com/briar-systems/mach) 6.3 Hello, World,
-the project `mach init` makes with every host target declared and its entry at
-`src/bin/<id>.mach`, with a GitHub repository set up around it: pull request CI
+A bone stock [Mach](https://github.com/briar-systems/mach) 7 Hello, World,
+exactly the project `mach init` makes, with its entry at `src/bin/main.mach`, with a GitHub repository set up around it: pull request CI
 on Linux, Windows and macOS, tag-driven releases with prebuilt binaries,
 protected branches, and a label set.
 
@@ -20,7 +19,7 @@ makes, and is never needed again. If it fails partway, fix the cause and run
 it again. It:
 
 - sets the project id to the repository name, minus any leading `mach-` and
-  with dashes turned into underscores, and renames the entry file to match.
+  with dashes turned into underscores.
   Pass an id to choose another: `./setup.sh <id>`
 - removes this section from the README
 - commits and pushes those changes
