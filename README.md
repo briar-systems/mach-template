@@ -24,10 +24,10 @@ it again. It:
   Pass an id to choose another: `./setup.sh <id>`
 - removes this section from the README
 - commits and pushes those changes
-- creates the `main` and `dev` branches and makes `dev` the default
-- allows merge commits only
+- creates the `main` branch and makes it the default
+- allows squash merges only, with the pull request title as the commit
 - replaces GitHub's stock labels with the set below
-- adds rulesets that protect `main`, `dev` and `v*` tags
+- adds rulesets that protect `main` and `v*` tags
 
 It needs `git` and `gh`, logged in with admin rights on the repository.
 Update the copyright holder in `LICENSE` yourself.
@@ -44,14 +44,17 @@ mach test . --timeout 5m
 
 ## Workflow
 
-`dev` is the default branch. Work branches from it as `feat/<issue>` or
-`fix/<issue>` and merges back through a pull request. `main` only takes release
-merges from `dev`. A `hotfix/<issue>` branches from `main` and merges into both.
+`main` is the default and only long-lived branch. Work branches from it as
+`feat/<issue>` or `fix/<issue>` and returns through a pull request.
 
-Both branches require a pull request and a passing `gate` check. Neither can be
-deleted or force-pushed, and pull requests merge with a merge commit. Repository
-admins can bypass these rules to cut a release. Once a `v*` tag is pushed, only
-an admin can move or delete it.
+`main` requires a pull request and a passing `gate` check. It cannot be deleted
+or force-pushed, and pull requests squash merge, so the pull request title is the
+commit. Repository admins can bypass these rules to cut a release. Once a `v*` tag
+is pushed, only an admin can move or delete it.
+
+A dependency pin names a release version, or a commit on the dependency's `main`
+when no release carries the change yet. Never a branch, and never a commit that
+lives only on a feature branch, since squash merges leave those unreachable.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org), with
 the issue number as the scope: `fix(#12): reject a negative length`.
@@ -89,11 +92,10 @@ The compiler version is `MACH_VERSION`, an exact release, in `ci.yml` and
 
 ## Releases
 
-1. Set `version` in `mach.toml` and merge that into `dev`.
-2. Merge `dev` into `main`.
-3. Tag `main` and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+1. Set `version` in `mach.toml` and merge that into `main` as `chore(release): X.Y.Z`.
+2. Tag the merge commit and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
-`.github/workflows/cd.yml` checks that the tag matches the manifest version,
+`.github/workflows/cd.yml` checks that the tag is on `main` and matches the manifest version,
 runs CI in the release profile on every host the project ships to (the
 `runners` list in `cd.yml`, trimmed to the targets it declares), cross-builds
 every artifact for every target in release, and publishes a GitHub release. Each artifact is packaged per target
