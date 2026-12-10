@@ -1,7 +1,7 @@
 [project]
 id = "example"
 version = "0.1.0"
-mach = "^7"
+mach = "^8"
 src = "src"
 work = "out/{target.name}/{profile.name}"
 
@@ -57,4 +57,5 @@ simd = "scalarize"
 
 [dep.std]
 git = "https://github.com/briar-systems/mach-std"
-version = "^10.5.0"
+version = "^10.7.0"
+pin = "195d5a43ff38c1c40dca19b4c944596e544477af"
