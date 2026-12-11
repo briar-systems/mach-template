@@ -1,8 +1,8 @@
 # mach-template
 
 <!-- template -->
-A bone stock [Mach](https://github.com/briar-systems/mach) 7 Hello, World,
-exactly the project `mach init` makes, with its entry at `src/bin/main.mach`, with a GitHub repository set up around it: pull request CI
+A bone stock [Mach](https://github.com/briar-systems/mach) 8 Hello, World,
+exactly the project `mach init --git` makes, with its entry at `src/bin/main.mach`, with a GitHub repository set up around it: pull request CI
 on Linux, Windows and macOS, tag-driven releases with prebuilt binaries,
 protected branches, and a label set.
 
