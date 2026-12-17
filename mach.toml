@@ -15,11 +15,6 @@ arch = "aarch64"
 sys  = "linux"
 abi  = "aapcs64"
 
-[target.linux-riscv64]
-arch = "riscv64"
-sys  = "linux"
-abi  = "lp64d"
-
 [target.darwin-x86_64]
 arch = "x86_64"
 sys  = "darwin"
@@ -37,6 +32,12 @@ arch = "x86_64"
 sys  = "windows"
 env  = "msvc"
 abi  = "win64"
+
+[target.windows-aarch64]
+arch = "aarch64"
+sys  = "windows"
+env  = "msvc"
+abi  = "aapcs64win"
 
 [artifact.example]
 kind = "bin"
